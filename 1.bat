@@ -3,10 +3,11 @@ REM Bu BAT dosyasi, Laravel projenizi GitHub'a otomatik yukler (Yeni adres: yatb
 REM ONEMLI: Bu dosyayi proje klasorunuzun icine (cms klasorune) atin ve calistirin.
 REM Once .gitignore dosyasini duzeltir (tum # isaretlerini siler, standart Laravel yapar).
 REM Sonra git add, commit, push yapar. Remote zaten varsa kullanir, yoksa ekler.
+REM YENI: Commit hatasi alirsa (nothing to commit), dogrudan push'a gecer.
 REM Uyari: --force ile push eder, remote'daki her seyi ezer (yeni repo icin guvenli).
 
 echo ================================
-echo Laravel Proje GitHub Yukleme Script'i (Guncel Adres)
+echo Laravel Proje GitHub Yukleme Script'i (Guncel Adres - Fixed)
 echo ================================
 echo Proje klasoru: %cd%
 echo Yeni GitHub: https://github.com/yatboyacisi/yatboyacisicom.git
@@ -46,7 +47,8 @@ if errorlevel 1 (
     git init
 )
 
-REM 3. Git status kontrolu (opsiyonel, bilgi icin)
+REM 3. Git status kontrolu (bilgi icin)
+echo Mevcut durum:
 git status
 
 REM 4. Remote kontrol et ve ekle/ayarlayin (YENI ADRES)
@@ -58,33 +60,32 @@ if errorlevel 1 (
     echo Remote origin zaten var, URL guncelleniyor...
     git remote set-url origin https://github.com/yatboyacisi/yatboyacisicom.git
 )
-echo Remote: %git remote -v%
+echo Remote ayarlandi: 
+git remote -v
 
-REM 5. Degisiklikleri ekle
+REM 5. Degisiklikleri ekle (gitignore'a gore)
 echo Dosyalari ekliyorum...
 git add .
 
-REM 6. Commit yap
-echo Commit yapiyorum...
-git commit -m "Otomatik yukleme: Desix CMS Laravel projesi (Tarih: %date% %time%)"
+REM 6. Commit yap (eğer değişiklik varsa)
+echo Commit deneniyor...
+git commit -m "Otomatik yukleme: Desix CMS Laravel projesi (Tarih: %date% %time%)" 2>nul
 if errorlevel 1 (
-    echo Commit hatasi! Muhtemelen hic degisiklik yok veya hata var.
-    pause
-    exit /b 1
+    echo Commit atlandi: Hic degisiklik yok (zaten temiz veya commit var).
 )
 
-REM 7. Ana dali main yap
-git branch -M main
+REM 7. Ana dali main yap (eger gerekirse)
+git branch -M main 2>nul
 
 REM 8. Push et (force ile, yeni repo icin)
 echo Push ediliyor (force)...
 git push -u origin main --force
 if errorlevel 1 (
-    echo Push hatasi! Asagidaki adimlari dene:
-    echo 1. git pull origin main --allow-unrelated-histories
-    echo 2. git push -u origin main
-    echo Hata mesaji: 
-    git push -u origin main --force 2^>^&1
+    echo Push hatasi! Manuel dene:
+    echo git pull origin main --allow-unrelated-histories
+    echo Sonra git push -u origin main
+    echo Hata detayi:
+    git push -u origin main 2^>^&1
     pause
     exit /b 1
 )
@@ -92,6 +93,6 @@ if errorlevel 1 (
 echo ================================
 echo BASARILI! Projeniz yuklendi.
 echo GitHub: https://github.com/yatboyacisi/yatboyacisicom
-echo Kontrol edin ve gerekirse .env.example'i guncelleyin.
+echo Tarayicida kontrol et: https://github.com/yatboyacisi/yatboyacisicom
 echo ================================
 pause
